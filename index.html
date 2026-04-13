@@ -1,8 +1,11 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>DARK LUA</title><style>
+<title>DARK LUA</title>
+
+<style>
 body {
   background: #020617;
   color: white;
@@ -58,81 +61,58 @@ button {
   color: #22c55e;
   font-weight: bold;
 }
-</style></head><body><div class="container">
-  <div class="title">DARK LUA</div>  <div class="card">
-    <h3>🔑 Generate Key</h3><select id="game">
-  <option value="mlbb">Mobile Legends</option>
-  <option value="codm">Call of Duty Mobile (CODM)</option>
-</select>
+</style>
+</head>
 
-<button class="generate" onclick="startProcess()">Generate Key</button>
+<body>
 
-<div class="output" id="result"></div>
+<div class="container">
+  <div class="title">DARK LUA</div>
 
+  <div class="card">
+    <h3>🔑 Generate Key</h3>
+
+    <select>
+      <option>Mobile Legends</option>
+      <option>Call of Duty Mobile (CODM)</option>
+    </select>
+
+    <button class="generate" onclick="getKey()">Generate Key</button>
+
+    <div class="output" id="result"></div>
   </div>
-</div><script>
-// YOUR PASTEBIN (already connected)
-// Use proxy to avoid CORS error
-const pasteURL = "https://api.allorigins.win/raw?url=https://pastebin.com/raw/6mLPUS3z";
+</div>
 
-async function getKeys() {
+<script>
+// ✅ Working proxy (stable)
+const pasteURL = "https://corsproxy.io/?https://pastebin.com/raw/6mLPUS3z";
+
+async function getKey() {
+  const result = document.getElementById("result");
+  result.innerText = "Loading... ⚡";
+
   try {
     const res = await fetch(pasteURL);
-    const data = await res.text();
+    const text = await res.text();
 
-    console.log("RAW DATA:", data);
-
-    if (!data || data.includes("Bad Gateway") || data.includes("Error")) {
-      throw new Error("Invalid response");
-    }
-
-    return data.split("
-").filter(k => k.trim() !== "");
-  } catch (err) {
-    console.error(err);
-    return [];
-  }
-}
-
-function canGenerate() {
-  const last = localStorage.getItem("lastKeyTime");
-  if (!last) return true;
-
-  const now = Date.now();
-  const diff = now - last;
-
-  return diff > 12 * 60 * 60 * 1000;
-}
-
-function setCooldown() {
-  localStorage.setItem("lastKeyTime", Date.now());
-}
-
-async function startProcess() {
-  const result = document.getElementById("result");
-
-  if (!canGenerate()) {
-    result.innerText = "⛔ Already used. Try again later.";
-    return;
-  }
-
-  result.innerText = "Fetching key... ⚡";
-
-  try {
-    const keys = await getKeys();
+    // split keys
+    const keys = text.split("\n").filter(k => k.trim() !== "");
 
     if (keys.length === 0) {
-      result.innerText = "❌ No keys found in Pastebin";
+      result.innerText = "No keys found ❌";
       return;
     }
 
-    const randomKey = keys[Math.floor(Math.random() * keys.length)];
+    // random key
+    const key = keys[Math.floor(Math.random() * keys.length)];
 
-    result.innerText = "Your Key: " + randomKey;
-    setCooldown();
-  } catch (e) {
-    result.innerText = "❌ Error loading keys";
+    result.innerText = "Your Key: " + key;
+
+  } catch (err) {
+    result.innerText = "Error fetching keys ❌";
   }
 }
-</script></body>
+</script>
+
+</body>
 </html>
